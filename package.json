@@ -1,13 +1,25 @@
 {
-  "name": "dizy-plan",
-  "version": "0.1.0",
+  "name": "dizycad",
+  "version": "0.2.0",
   "private": true,
-  "description": "Local browser-based 2D floor-plan editor",
+  "description": "Dizy browser CAD workspace",
   "scripts": {
-    "test": "node tests/browser.cjs"
+    "test": "node tests/browser.cjs",
+    "build:bim": "node scripts/build-bim.mjs",
+    "test:bim": "node --test tests/bim.test.mjs",
+    "build": "node scripts/build-web.mjs",
+    "dev": "python3 -m http.server 8780 --directory dist",
+    "test:web": "node tests/web.cjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "playwright": "1.58.2",
     "prettier": "^3.6.2"
+  },
+  "dependencies": {
+    "@mlightcad/libredwg-web": "0.9.6",
+    "pyodide": "0.29.3",
+    "three": "0.186.0",
+    "web-ifc": "0.0.77"
   }
 }

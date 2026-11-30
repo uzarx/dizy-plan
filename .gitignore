@@ -17,3 +17,7 @@ test-results/
 !examples/demo-plan.dxf
 *.dizy.json
 *.zip
+
+dist/
+.vercel/
+.cache/

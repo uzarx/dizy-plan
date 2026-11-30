@@ -336,6 +336,21 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return self.send({"error": "Local access only"}, status=403)
         url = urlparse(self.path).path
+        if url == "/api/bim/info":
+            sample = ROOT / "data" / "bim" / "sample.ifc"
+            name = "Lokal model.ifc"
+            metadata = sample.with_suffix(".json")
+            if metadata.is_file():
+                try:
+                    name = str(json.loads(metadata.read_text()).get("name", name))
+                except (ValueError, OSError):
+                    pass
+            return self.send({"sample": sample.is_file(), "name": name})
+        if url == "/api/bim/sample":
+            sample = ROOT / "data" / "bim" / "sample.ifc"
+            if not sample.is_file():
+                return self.send({"error": "Local sample not configured"}, status=404)
+            return self.send(sample.read_bytes(), "application/x-step")
         if url == "/api/info":
             return self.send(
                 {
@@ -350,9 +365,16 @@ class Handler(BaseHTTPRequestHandler):
                 }
             )
         paths = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
+        paths.update({"/bim": "bim/index.html", "/bim/": "bim/index.html"})
+        for name in ("style.css", "viewer.js", "worker.js", "web-ifc.wasm",
+                     "viewer.js.LEGAL.txt", "worker.js.LEGAL.txt",
+                     "web-ifc-LICENSE.txt", "three-LICENSE.txt"):
+            paths["/bim/" + name] = "bim/" + name
         if url not in paths:
             return self.send({"error": "Not found"}, status=404)
         p = ROOT / "static" / paths[url]
+        if not p.is_file():
+            return self.send({"error": "Asset not built: run npm run build:bim"}, status=404)
         self.send(p.read_bytes(), mimetypes.guess_type(p.name)[0] or "text/plain")
 
     def do_POST(self):
