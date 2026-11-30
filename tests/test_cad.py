@@ -131,6 +131,20 @@ class HTTPTests(unittest.TestCase):
             doc = server.read_doc(response.read())
         self.assertFalse(doc.audit().has_errors)
 
+    def test_bim_routes_and_asset_boundaries(self):
+        with self.request("/api/bim/info") as response:
+            info = json.load(response)
+        self.assertIsInstance(info["sample"], bool)
+        with self.request("/bim/") as response:
+            self.assertIn(b"IFC ochish", response.read())
+        with self.request("/bim/web-ifc.wasm") as response:
+            self.assertEqual(response.headers["Content-Type"], "application/wasm")
+            self.assertEqual(response.read()[:4], b"\x00asm")
+        for path in ("/bim/../../server.py", "/bim/data/bim/sample.ifc", "/data/bim/sample.ifc"):
+            with self.subTest(path=path), self.assertRaises(urllib.error.HTTPError) as cm:
+                self.request(path)
+            self.assertEqual(cm.exception.code, 404)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
