@@ -64,13 +64,8 @@ function busy(on, text = "Plan ochilmoqda…") {
     $(s).disabled = on;
 }
 async function api(url, data) {
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!r.ok) throw Error((await r.json()).error);
-  return r;
+  const result = await window.cad.request(url.split('/').pop(), data);
+  return new Response(result instanceof Uint8Array ? result : JSON.stringify(result));
 }
 function editState() {
   return JSON.stringify({
@@ -849,16 +844,7 @@ async function importFile(file) {
   try {
     if (file.name.endsWith(".json")) adopt(JSON.parse(await file.text()));
     else {
-      const r = await fetch("/api/import", {
-        method: "POST",
-        headers: {
-          "X-Filename": encodeURIComponent(file.name),
-          "Content-Type": "application/octet-stream",
-        },
-        body: file,
-      });
-      if (!r.ok) throw Error((await r.json()).error);
-      adopt(await r.json());
+      adopt(await window.cad.request("import", { name: file.name, bytes: await file.arrayBuffer() }));
     }
     $("#plan-picker").value = "";
     toast("Plan ochildi. Tahrirlashni boshlashingiz mumkin.");
@@ -950,11 +936,11 @@ async function exportFile(format) {
     });
     download(
       await response.blob(),
-      format === "zip" ? "dizy-vazifa.zip" : "plan-edited." + format,
+      format === "zip" ? "dizycad-vazifa.zip" : "plan-edited." + format,
     );
     toast(
       format === "zip"
-        ? "ZIP tayyor. Uni Codex suhbatiga biriktiring. Nusxa data/exports ichida ham bor."
+        ? "ZIP tayyor. Uni Codex suhbatiga biriktiring. Fayl yuklamalaringizga saqlandi."
         : "Tahrirlangan " + format.toUpperCase() + " saqlandi.",
     );
   } catch (e) {
@@ -1072,19 +1058,15 @@ new ResizeObserver(resize).observe($("#canvas-wrap"));
   resize();
   updateHistory();
   try {
-    const info = await (await fetch("/api/info")).json();
+    const info = { plans: [{id: "demo", name: "Demo · ikki xonali kvartira"}] };
     for (const p of info.plans) {
       const o = document.createElement("option");
       o.value = p.id;
       o.textContent = p.name;
       $("#plan-picker").append(o);
     }
-    $("#dwg-status").textContent = info.dwg
-      ? "DWG / DXF · lokal rejim"
-      : "DXF · DWG uchun ODA kerak";
-    $('[data-format="dwg"]').disabled = !info.dwg;
-    if (!info.dwg)
-      $("#dwg-option-label").textContent = "ODA konverter o‘rnatilmagan";
+    $("#dwg-status").textContent = "DWG / DXF · brauzerda";
+    $('[data-format="dwg"]').disabled = true;
     try {
       db = await openDB();
       const p = await loadSaved();

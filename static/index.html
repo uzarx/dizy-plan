@@ -2,18 +2,21 @@
 <html lang="uz">
   <head>
     <meta charset="UTF-8" />
+    <meta name="description" content="dizyCAD — DWG va DXF chizmalarini brauzerda ochish, tahrirlash va IFC modellarini ko‘rish." />
+    <link rel="icon" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Dizy Plan — lokal plan editor</title>
+    <title>dizyCAD — Dizy CAD muharriri</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header>
-      <a class="brand" href="/" aria-label="Dizy Plan"
+      <a class="brand" href="/" aria-label="dizyCAD"
         ><span class="brand-icon">d<span>·</span></span
-        ><strong>dizy<span>plan</span></strong></a
+        ><strong>dizy<span>CAD</span></strong></a
       ><span class="divider"></span
-      ><span class="workspace-label">Sizning chizma ustaxonangiz</span
-      ><span class="local"><i></i> Local workspace</span
+      ><span class="workspace-label">Dizy · chizma ustaxonasi</span
+      ><span class="local"><i></i> Online · Beta</span
+      ><a class="button" href="/bim/" target="_blank" rel="noopener">◇ 3D BIM</a
       ><button id="open-btn" class="button">↗ <span>Fayl ochish</span></button
       ><button id="save-btn" class="button">Loyihani saqlash</button
       ><button id="handoff-btn" class="button primary">
@@ -27,7 +30,7 @@
           <span class="file-icon">▱</span>
           <div>
             <strong id="project-name">Plan tanlang</strong
-            ><small id="save-state">Kompyuteringizda ishlaydi</small>
+            ><small id="save-state">Shu brauzerda saqlanadi</small>
           </div>
         </div>
         <label class="field-label" for="plan-picker">Namuna plan</label
@@ -266,7 +269,7 @@
         </section>
         <div class="right-footer">
           <span class="live-dot"></span
-          ><span id="dwg-status">Local · internet talab qilinmaydi</span>
+          ><span id="dwg-status">DWG / DXF · brauzerda</span>
         </div>
       </aside>
     </div>
@@ -299,7 +302,7 @@
         <b>DWG</b
         ><span
           >AutoCAD chizmasi<small id="dwg-option-label"
-            >Lokal ODA konverter orqali</small
+            >Keyingi bosqichda · hozir DXF eksport qiling</small
           ></span
         ><span>↗</span></button
       ><button class="export-option" data-format="dxf">
@@ -343,11 +346,13 @@
         yozuvlari eksportda saqlanadi. O‘lchash vositasi vaqtinchalik masofani
         ko‘rsatadi.
       </p>
+      <p class="muted">Chizmalar serverga yuborilmaydi. Avtosaqlash faqat shu brauzerda; boshqa qurilmada davom etish uchun loyiha faylini saqlang. DWG importi tajriba rejimida, eksport — DXF, SVG va ZIP. Bu mustaqil Dizy mahsuloti.</p><p><a href="https://dizy.io" target="_blank" rel="noopener">Dizy</a> · <a href="/about.html">Versiya va ochiq manba</a></p>
       <div class="dialog-actions">
         <button class="button primary" id="help-close">Boshlaymiz ↗</button>
       </div>
     </dialog>
     <div id="toast" role="status"></div>
+    <script src="/cad-client.js"></script>
     <script src="/app.js"></script>
   </body>
 </html>
